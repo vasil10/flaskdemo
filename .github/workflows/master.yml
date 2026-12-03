@@ -1,37 +1,53 @@
 
-name: Flutter CI
+name: Flutter CI - Test and Build APK
 
 on:
   push:
     branches:
       - master
+
   pull_request:
     branches:
       - master
 
 jobs:
-  build:
-    name: Build and Test Flutter App
+  test-and-build:
+    name: Test and Build Android APK
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      # Checkout source code
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
+      # Install Flutter
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
 
-      - name: Install dependencies
+      # Install dependencies
+      - name: Install Dependencies
         run: flutter pub get
 
-      - name: Analyze Flutter code
+      # Analyze Dart code
+      - name: Analyze Code
         run: flutter analyze
 
-      - name: Run tests
-        run: flutter test
+      # Execute unit tests
+      - name: Run Unit Tests
+        run: flutter test --reporter expanded
 
-      - name: Build APK
+      # Build release APK
+      - name: Build Release APK
         run: flutter build apk --release
+
+      # Upload APK
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: flutter-release-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 14
+
